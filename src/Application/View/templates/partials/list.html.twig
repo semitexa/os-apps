@@ -1,0 +1,25 @@
+{# The apps of the site, each a link that opens it in a window of its own. #}
+<header class="apps-head">
+    <div>
+        <h1>{{ title }}</h1>
+        <p ui-text="muted">{{ site ? words['lead-site']|replace({'{{site}}': site}) : words.lead }}</p>
+    </div>
+    <a ui="button" ui-variant="outline" ui-tone="neutral" href="/os/app/apps?window=groups">{{ words.groups }}</a>
+</header>
+{% if missing|default(null) %}<p class="apps-note" role="alert" data-apps-missing>{{ missing|raw }}</p>{% endif %}
+<ul class="apps-rows">
+    {% for app in apps %}
+        <li>
+            <a class="apps-row" href="/os/app/apps?ref={{ app.name|url_encode }}" data-app="{{ app.name }}">
+                <span class="apps-icon" aria-hidden="true">{{ app.icon ? icon(app.icon) }}</span>
+                <span><span class="apps-name">{{ app.title }}</span><span class="apps-about">{{ app.why ?: app.summary }}</span></span>
+                <span class="apps-end">
+                    {% if app.managed %}
+                        {% if app.people or app.groups %}<span>{{ words.held|replace({'{{people}}': app.people, '{{groups}}': app.groups}) }}</span>{% endif %}
+                        {{ primitive('badge', {text: app.state.label, tone: app.state.tone}) }}
+                    {% endif %}
+                </span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>

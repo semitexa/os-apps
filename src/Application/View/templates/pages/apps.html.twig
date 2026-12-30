@@ -1,0 +1,23 @@
+{#
+ # Every page of the Apps app (AppsHandler) stands at its one address, so the OS opens each link to
+ # it in a window of its own (js/app-window-links.js): an app (?ref=<name>), a person
+ # (?ref=person:<id>), a group (?ref=group:<id>) and the groups (?window=groups).
+ # Every text is `words`, the os-apps.* of the language packs.
+ #}
+{% extends '@project-layouts-Os/layouts/window.html.twig' %}
+
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/apps.css', 'os-apps') }}">{% endblock %}
+
+{% block main %}
+    {{ ui_page_sse_session_meta() }}
+    {% if page == 'app' %}{% include '@project-layouts-os-apps/partials/app.html.twig' %}
+    {% elseif page == 'list' %}{% include '@project-layouts-os-apps/partials/list.html.twig' %}
+    {% elseif page == 'group' %}{% include '@project-layouts-os-apps/partials/group.html.twig' %}
+    {% elseif page == 'groups' %}{% include '@project-layouts-os-apps/partials/groups.html.twig' %}
+    {% elseif page == 'person' %}{% include '@project-layouts-os-apps/partials/person.html.twig' %}
+    {% else %}
+        <h1 ui-text="title">{{ title }}</h1>
+        <p class="apps-note" role="alert" data-apps-missing>{{ why }}</p>
+    {% endif %}
+    <script src="{{ asset('js/apps.js', 'os-apps') }}" defer></script>
+{% endblock %}

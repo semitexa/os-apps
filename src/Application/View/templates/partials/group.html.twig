@@ -1,0 +1,49 @@
+{# One group and who is in it (AppsView::group()). #}
+<header class="apps-head" data-apps-group="{{ group.id }}"{{ changed|default(false) ? ' data-apps-changed' }}>
+    <h1>{{ title }}</h1>
+    {% if group.shared %}{{ primitive('badge', {text: words['every-site'], tone: 'info'}) }}{% endif %}
+</header>
+<p ui-text="muted" class="apps-note">{{ group.apps ? words['group-opens']|replace({'{{apps}}': group.apps|join(', ')}) : words['group-opens-nothing'] }}</p>
+{% if group.permissions %}<p class="apps-note" data-apps-permits>{{ words['group-permits']|replace({'{{permissions}}': group.permissions|join(', ')}) }}</p>{% endif %}
+
+<section class="apps-part" data-apps-members>
+    <h2>{{ words.members }}</h2>
+    {% if group.members %}
+        <ul class="apps-rows">
+            {% for member in group.members %}
+                <li class="apps-row">
+                    <span>
+                        <a class="apps-name" href="/os/app/apps?ref=person:{{ member.id|url_encode }}">{{ member.name }}</a>
+                        {% if member.name != member.email %}<span class="apps-about">{{ member.email }}</span>{% endif %}
+                    </span>
+                    <span class="apps-end">{{ component('platform.form', {
+                        showStatus: true, showSubmit: true, statusInitialMessage: '',
+                        submitAction: 'os-apps.member-remove', submitText: words['take-out'], submitTone: 'neutral',
+                        ariaLabel: words['take-out-who']|replace({'{{who}}': member.email}), group: group.id, member: member.id,
+                    }) }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p ui-text="muted" class="apps-note">{{ words['no-members'] }}</p>
+    {% endif %}
+    {% if group.elsewhere %}<p ui-text="muted" class="apps-note" data-apps-elsewhere>{{ words.elsewhere|replace({'{{count}}': group.elsewhere}) }}</p>{% endif %}
+    {% set _member %}{% for field in ui_form_fields('os-apps.member-add') %}{{ component('platform.field', ui_field_props(field)|merge({id: 'member-email', inputProps: {autocomplete: 'off'}})) }}{% endfor %}{% endset %}
+    {{ component('platform.form', {
+        showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+        submitAction: 'os-apps.member-add', submitText: words['put-in'], ariaLabel: words['put-in-who'], group: group.id,
+    }, {content: _member}) }}
+</section>
+<section class="apps-part">
+    {% set _name %}{% for field in ui_form_fields('os-apps.group-rename') %}{{ component('platform.field', ui_field_props(field, group.name)|merge({id: 'group-name'})) }}{% endfor %}{% endset %}
+    {{ component('platform.form', {
+        showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+        submitAction: 'os-apps.group-rename', submitText: words.rename, submitTone: 'neutral', ariaLabel: words['rename-group'], group: group.id,
+    }, {content: _name}) }}
+</section>
+{% if group.history %}
+    <details class="apps-part apps-more" data-apps-history>
+        <summary>{{ words.history }}</summary>
+        <ul>{% for line in group.history %}<li>{{ line }}</li>{% endfor %}</ul>
+    </details>
+{% endif %}

@@ -1,0 +1,33 @@
+{# The groups the visitor keeps, and a form for a new one. #}
+<header class="apps-head">
+    <div><h1>{{ title }}</h1><p ui-text="muted">{{ words['groups-lead'] }}</p></div>
+</header>
+{% if missing|default(false) %}<p class="apps-note" role="alert" data-apps-missing>{{ words['missing-group'] }}</p>{% endif %}
+{% if groups %}
+    <ul class="apps-rows">
+        {% for row in groups %}
+            <li>
+                <a class="apps-row" href="/os/app/apps?ref=group:{{ row.id|url_encode }}" data-group="{{ row.name }}">
+                    <span class="apps-icon" aria-hidden="true">{{ icon('users') }}</span>
+                    <span><span class="apps-name">{{ row.name }}</span><span class="apps-about">{{ row.apps ? words['group-opens']|replace({'{{apps}}': row.apps|join(', ')}) : words['group-opens-nothing'] }}</span></span>
+                    <span class="apps-end">
+                        <span>{{ words['members-count']|replace({'{{count}}': row.members}) }}</span>
+                        {% if row.shared %}{{ primitive('badge', {text: words['every-site'], tone: 'info'}) }}{% endif %}
+                        {% if row.permits %}{{ primitive('badge', {text: words.permits, tone: 'warning'}) }}{% endif %}
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p ui-text="muted" class="apps-note" data-apps-no-groups>{{ words['no-groups'] }}</p>
+{% endif %}
+<section class="apps-part" data-apps-new-group>
+    <h2>{{ words['new-group'] }}</h2>
+    {% if forEverySite %}<p ui-text="muted" class="apps-note" data-apps-every-site>{{ words['made-for-every-site'] }}</p>{% endif %}
+    {% set _new %}{% for field in ui_form_fields('os-apps.group-create') %}{{ component('platform.field', ui_field_props(field)|merge({id: 'new-' ~ field.name})) }}{% endfor %}{% endset %}
+    {{ component('platform.form', {
+        showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+        submitAction: 'os-apps.group-create', submitText: words['make-group'], ariaLabel: words['new-group'],
+    }, {content: _new}) }}
+</section>

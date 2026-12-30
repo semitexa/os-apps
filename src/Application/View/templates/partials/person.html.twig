@@ -1,0 +1,17 @@
+{# What one account of the site opens, and why (AppsView::person()). #}
+<header class="apps-head" data-apps-person="{{ person.id }}">
+    <div><h1>{{ title }}</h1><p ui-text="muted">{{ person.email }} · {{ person.role }}</p></div>
+    {% if person.status %}{{ primitive('badge', {text: person.status, tone: 'warning'}) }}{% endif %}
+</header>
+<p ui-text="muted" class="apps-note">{{ words['person-lead'] }}</p>
+<ul class="apps-rows">
+    {% for app in person.apps %}
+        <li>
+            <a class="apps-row" href="/os/app/apps?ref={{ app.name|url_encode }}" data-app="{{ app.name }}">
+                <span class="apps-icon" aria-hidden="true">{{ app.icon ? icon(app.icon) }}</span>
+                <span><span class="apps-name">{{ app.title }}</span><span class="apps-about">{{ app.why }}</span></span>
+                <span class="apps-end">{{ primitive('badge', {text: app.opens ? words.opens : words['opens-not'], tone: app.opens ? 'success' : 'neutral'}) }}</span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>
