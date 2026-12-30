@@ -115,6 +115,7 @@
     "said.refused": "Nothing was changed: {{why}}",
     "said.failed": "Nothing was changed: the server failed. Try again; the reason is in its log.",
     "site-token": "a token of the site",
+    "said.more-than-one": "More than one here goes by {{who}}: a group of this site and one of every site, for example. Choose the right one in the Apps window.",
     "said.no-such-holder": "{{app}} is not given to {{who}}.",
     "the-owner": "the owner of the installation",
     "other-account": "an account of another site",

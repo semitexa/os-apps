@@ -27,6 +27,9 @@ final class TextsInBothLanguagesTest extends TestCase
 
         self::assertSame(array_keys($en), array_keys($uk));
         self::assertSame(array_map(self::blanks(...), $en), array_map(self::blanks(...), $uk));
+        foreach ([...array_values($en), ...array_values($uk)] as $i => $text) {
+            self::assertNotSame('', trim($text), 'nothing is said by ' . array_keys($en)[$i % count($en)]);
+        }
         foreach ($uk as $key => $text) {
             self::assertDoesNotMatchRegularExpression('/[ыэёъ]/iu', $text, $key);
         }
@@ -38,7 +41,8 @@ final class TextsInBothLanguagesTest extends TestCase
         $asked = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/src', \FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file instanceof \SplFileInfo && in_array($file->getExtension(), ['php', 'twig'], true)) {
-                $source = (string) file_get_contents($file->getPathname());
+                $source = file_get_contents($file->getPathname());
+                self::assertIsString($source, $file->getPathname());
                 preg_match_all("/'os-apps\.([a-z][a-z.-]*[a-z])'|\bwords\.([a-z]+)\b|\bwords\['([a-z.-]+)'\]/", $source, $found);
                 $asked = [...$asked, ...array_filter([...$found[1], ...$found[2], ...$found[3]])];
             }

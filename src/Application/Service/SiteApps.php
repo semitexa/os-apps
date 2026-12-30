@@ -44,7 +44,7 @@ final class SiteApps
     #[WorkerState('Which module a class is of and which sites have it: derived from code and the environment; holds no request data.')]
     private ?ToolTenantScope $modules = null;
 
-    /** @return array<string, Found> by name */
+    /** @return array<array-key, Found> by name; one of digits alone (`2048`) is a number here, the app's own `name` is always a text */
     public function shownTo(AppAccessSubject $keeper, string $siteId): array
     {
         $apps = CurrentAppAccess::catalog()->apps();
@@ -53,8 +53,8 @@ final class SiteApps
         }
         $states = $this->store->states($siteId);
 
-        return array_filter($apps, fn (array $found, string $name): bool => $found['app']->resolvedAllowed && !$found['app']->operatorOnly
-            && ($this->isOfSite($found['class'], $siteId) || in_array($states[$name] ?? null, [AppSiteState::On, AppSiteState::Restricted], true)), ARRAY_FILTER_USE_BOTH);
+        return array_filter($apps, fn (array $found): bool => $found['app']->resolvedAllowed && !$found['app']->operatorOnly
+            && ($this->isOfSite($found['class'], $siteId) || in_array($states[$found['app']->name] ?? null, [AppSiteState::On, AppSiteState::Restricted], true)));
     }
 
     /** @return Found|null */

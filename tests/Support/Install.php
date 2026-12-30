@@ -74,10 +74,11 @@ final class Install
      * @param string|null $site the site of the request: '' for the root one, null for a lost one
      * @param bool $signIn whether the console asks for one, as on the web; without it, it serves the person at the machine
      * @param bool $sites whether the install has more sites than one
+     * @param list<class-string> $more apps besides the usual ones
      */
-    public function __construct(?string $site = 'site-a', bool $signIn = true, bool $sites = true)
+    public function __construct(?string $site = 'site-a', bool $signIn = true, bool $sites = true, array $more = [])
     {
-        foreach ([StoredAppAccess::class, AppAccessStore::class, CurrentAppAccess::class, CurrentRequestStore::class, \Semitexa\Core\Lifecycle\PerRequestStateRegistry::class, \Semitexa\Core\Support\CoroutineLocal::class, \Semitexa\Core\Log\StaticLoggerBridge::class, Translator::class] as $class) {
+        foreach ([AuthContextStore::class, \Semitexa\Core\Lifecycle\CarriedContext::class, StoredAppAccess::class, AppAccessStore::class, CurrentAppAccess::class, CurrentRequestStore::class, \Semitexa\Core\Lifecycle\PerRequestStateRegistry::class, \Semitexa\Core\Support\CoroutineLocal::class, \Semitexa\Core\Log\StaticLoggerBridge::class, Translator::class] as $class) {
             foreach ((new \ReflectionClass($class))->getProperties(\ReflectionProperty::IS_STATIC) as $property) {
                 $this->statics[] = [$property, $property->getValue()];
             }
@@ -95,7 +96,7 @@ final class Install
         ] as $ddl) {
             $this->orm->getAdapter()->execute($ddl);
         }
-        $catalog = new AppCatalog(classes: [AppsApp::class, NotesApp::class, ReadingApp::class, FilesApp::class, BooksApp::class, DraftApp::class, TerminalApp::class, SettingsApp::class, ForbiddenApp::class]);
+        $catalog = new AppCatalog(classes: [AppsApp::class, NotesApp::class, ReadingApp::class, FilesApp::class, BooksApp::class, DraftApp::class, TerminalApp::class, SettingsApp::class, ForbiddenApp::class, ...$more]);
         CurrentAppAccess::useCatalog($catalog);
         $this->people = new People();
         $this->store = self::with(new AppAccessStore(), ['orm' => $this->orm, 'users' => $this->people]);
@@ -257,6 +258,14 @@ final class TerminalApp {}
 
 #[AsApp(name: 'settings', title: 'Settings', entry: '/os/app/settings', essential: true)]
 final class SettingsApp {}
+
+/** Its name is a number to an array key. */
+#[AsApp(name: '2048', title: 'Tiles', entry: '/os/app/tiles')]
+final class TilesApp {}
+
+/** Before `notes` in the catalog, and titled like it. */
+#[AsApp(name: 'jotter', title: 'Notes', entry: '/os/app/jotter')]
+final class JotterApp {}
 
 #[AsApp(name: 'forbidden', title: 'Forbidden', entry: '/os/app/forbidden', allowed: false)]
 final class ForbiddenApp {}

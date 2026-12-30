@@ -69,6 +69,28 @@ final class WhatIsSaidOfAChangeTest extends TestCase
         self::assertSame([], $this->install->store->grants('site-a'));
     }
 
+    /** The owner made one for the site and then one for every site: by name nobody can say which is meant. */
+    #[Test]
+    public function two_groups_of_one_name_are_told_apart_in_the_window_alone(): void
+    {
+        $change = $this->install->as(Install::OWNER)->change;
+        [$ofSite, $shared] = [(string) $change->createGroup('desk', false)->id, (string) $change->createGroup('desk', true)->id];
+
+        self::assertSame([false, 'os-apps.said.more-than-one'], [($said = $change->grantToGroupNamed('notes', 'desk'))->done, $said->said]);
+        self::assertSame([], $this->install->store->grants('site-a'));
+        $change->grantToGroup('notes', $shared);
+        self::assertSame('os-apps.said.taken-back', $change->takeBackFrom('notes', AppAccessStore::ROLE, 'desk')->said, 'one of the two holds it, so it is that one');
+        $change->grantToGroup('notes', $shared);
+        $change->grantToGroup('notes', $ofSite);
+        self::assertSame([false, 'os-apps.said.more-than-one'], [($said = $change->takeBackFrom('notes', AppAccessStore::ROLE, 'desk'))->done, $said->said]);
+        self::assertCount(2, $this->install->store->grants('site-a'));
+
+        $change = $this->install->as(Install::ADMIN_A)->change; // who is not told of the shared one
+        self::assertSame('os-apps.said.taken-back', $change->takeBackFrom('notes', AppAccessStore::ROLE, 'desk')->said);
+        self::assertSame([$shared], array_column($this->install->store->grants('site-a'), 'subject_id'));
+        self::assertTrue($change->grantToGroupNamed('notes', 'desk')->done);
+    }
+
     #[Test]
     public function a_group_is_made_named_and_filled(): void
     {

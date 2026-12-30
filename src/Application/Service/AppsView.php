@@ -74,7 +74,8 @@ final class AppsView
             $held[$grant['app']][$grant['subject_type']] = ($held[$grant['app']][$grant['subject_type']] ?? 0) + 1;
         }
         $rows = [];
-        foreach ($this->apps->shownTo($keeper, $siteId) as $name => ['app' => $app]) {
+        foreach ($this->apps->shownTo($keeper, $siteId) as ['app' => $app]) {
+            $name = $app->name;
             $rows[] = self::row($name, $app, $states[$name] ?? null, $held[$name] ?? [], $words);
         }
         usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
@@ -141,10 +142,11 @@ final class AppsView
         $grants = $this->store->grants($siteId);
         $groups = array_intersect_key($this->groupNames($keeper, $siteId), array_column($this->roles->rolesOf($user->getId(), $siteId), 'name', 'id'));
         $rows = [];
-        foreach ($this->apps->shownTo($keeper, $siteId) as $name => ['app' => $app, 'class' => $class]) {
+        foreach ($this->apps->shownTo($keeper, $siteId) as ['app' => $app, 'class' => $class]) {
             if (!AppAccessStore::managedBySites($app)) {
                 continue;
             }
+            $name = $app->name;
             [$opens, $why] = $this->answerFor($user, $siteId, $name, $app, $this->apps->isOfSite($class, $siteId), $states[$name] ?? null, $grants, $groups, $words);
             $rows[] = ['name' => $name, 'title' => OsSkillText::titleOf($name, $app->title), 'icon' => $app->icon, 'opens' => $opens, 'why' => $why];
         }

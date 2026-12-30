@@ -20,7 +20,10 @@ final class ToolText
         return is_scalar($value) ? trim((string) $value) : '';
     }
 
-    /** The name of the app somebody called by its name or its title, in any case; what they said where there is none, so the refusal is the one a wrong name gets. */
+    /**
+     * The name of the app somebody called by its name or its title, in any case; what they said where there is none,
+     * so the refusal is the one a wrong name gets. A name goes before a title: another app may be titled like it.
+     */
     public static function app(string $said): string
     {
         $apps = CurrentAppAccess::catalog()->apps();
@@ -28,9 +31,14 @@ final class ToolText
             return $said;
         }
         $wanted = mb_strtolower($said);
-        foreach ($apps as $name => ['app' => $app]) {
-            if (in_array($wanted, [mb_strtolower($name), mb_strtolower($app->title), mb_strtolower(OsSkillText::titleOf($name, $app->title))], true)) {
-                return $name;
+        foreach ($apps as ['app' => $app]) {
+            if (mb_strtolower($app->name) === $wanted) {
+                return $app->name;
+            }
+        }
+        foreach ($apps as ['app' => $app]) {
+            if (in_array($wanted, [mb_strtolower($app->title), mb_strtolower(OsSkillText::titleOf($app->name, $app->title))], true)) {
+                return $app->name;
             }
         }
 

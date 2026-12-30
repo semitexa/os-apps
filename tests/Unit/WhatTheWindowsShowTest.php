@@ -13,6 +13,7 @@ use Semitexa\OsApps\Application\Ui\Form\CreateGroupAction;
 use Semitexa\OsApps\Tests\Support\BooksApp;
 use Semitexa\OsApps\Tests\Support\DraftApp;
 use Semitexa\OsApps\Tests\Support\Install;
+use Semitexa\OsApps\Tests\Support\TilesApp;
 use Semitexa\Platform\User\Domain\Enum\UserRole;
 use Semitexa\Platform\User\Domain\Enum\UserStatus;
 use Semitexa\Platform\User\Domain\Model\PlatformUser;
@@ -50,6 +51,21 @@ final class WhatTheWindowsShowTest extends TestCase
             array_column($this->install->view->apps($owner, 'site-a', $this->words), 'why', 'name'),
         );
         self::assertNull($this->install->view->app($owner, 'site-a', 'no-app', $this->words));
+    }
+
+    #[Test]
+    public function an_app_whose_name_is_digits_is_shown_like_any_other(): void
+    {
+        $this->install->close();
+        $this->install = new Install(more: [TilesApp::class]);
+        foreach ([Install::OWNER, Install::ADMIN_A] as $id) {
+            $keeper = $this->keeper($id);
+            self::assertContains('2048', array_column($this->install->view->apps($keeper, 'site-a', $this->words), 'name'), $id);
+            self::assertSame('2048', $this->install->view->app($keeper, 'site-a', '2048', $this->words)['app']['name'] ?? null, $id);
+            self::assertContains('2048', array_column($this->install->view->person($keeper, 'site-a', Install::EDITOR_A, $this->words)['apps'] ?? [], 'name'), $id);
+        }
+        self::assertTrue($this->install->change->grantToPerson('2048', 'admin@a.test')->done);
+        self::assertSame(['admin@a.test'], array_column($this->install->view->app($this->keeper(Install::OWNER), 'site-a', '2048', $this->words)['holders'] ?? [], 'label'));
     }
 
     /** An app of a project's module is named to the site that has it, or that the owner gave it, and to nobody else. */
@@ -92,7 +108,7 @@ final class WhatTheWindowsShowTest extends TestCase
         $owner = $this->keeper(Install::OWNER);
         $group = $this->install->change->createGroup('desk', false)->id;
 
-        self::assertContains('draft', array_column($this->install->view->apps(AppAccessSubject::adminOf(Install::ADMIN_A, ''), '', $this->words), 'name'));
+        self::assertSame(['Apps', 'books', 'draft', 'files', 'notes', 'reading', 'settings'], array_column($this->install->view->apps(AppAccessSubject::adminOf(Install::ADMIN_A, ''), '', $this->words), 'name'));
         self::assertSame([false], array_column($this->install->view->groups($owner, ''), 'shared'));
         self::assertFalse($this->install->view->group($owner, '', $group, $this->words)['shared'] ?? null);
         self::assertSame(['name'], $this->askedOfANewGroup());

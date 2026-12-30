@@ -26,7 +26,10 @@ use Semitexa\OsApps\Application\Service\Tool\AppGrantTool;
 use Semitexa\OsApps\Application\Service\Tool\AppRevokeTool;
 use Semitexa\OsApps\Application\Service\Tool\AppsListTool;
 use Semitexa\OsApps\Application\Service\Tool\AppSiteStateTool;
+use Semitexa\OsApps\Application\Service\Tool\ToolText;
 use Semitexa\OsApps\Tests\Support\Install;
+use Semitexa\OsApps\Tests\Support\JotterApp;
+use Semitexa\OsApps\Tests\Support\TilesApp;
 use Semitexa\Platform\User\Domain\Enum\UserRole;
 
 /** The tools do what the windows do and are refused where they are; a person says names and addresses, not ids. */
@@ -64,6 +67,15 @@ final class ToolsTest extends TestCase
                 "{$class}: the assistant offers it to whom the window opens",
             );
         }
+    }
+
+    #[Test]
+    public function a_name_goes_before_the_title_of_another_app(): void
+    {
+        $this->install->close();
+        $this->install = new Install(more: [JotterApp::class, TilesApp::class]);
+
+        self::assertSame(['notes', 'jotter', '2048', '2048', 'nothing'], array_map(ToolText::app(...), ['NOTES', 'Jotter', '2048', 'tiles', 'nothing']));
     }
 
     #[Test]

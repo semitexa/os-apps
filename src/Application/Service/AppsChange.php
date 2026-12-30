@@ -114,7 +114,7 @@ final class AppsChange
         });
     }
 
-    /** The same by what people call the holder: an address, or the name of a group. */
+    /** The same by what people call the holder: an address, or the name of a group. Two groups of one name are told apart in the window alone. */
     public function takeBackFrom(string $app, string $type, string $who): AppsAnswer
     {
         return $this->asKeeper(function (AppAccessSubject $keeper, string $siteId, OsWords $words) use ($app, $type, $who): AppsAnswer {
@@ -123,16 +123,21 @@ final class AppsChange
             }
             $who = $type === AppAccessStore::ROLE ? self::groupName($who) : PlatformUserRepository::normalizeEmail($who);
             // Whoever holds it is looked for, not the account of the site: a grant may outlive a move to another site.
+            $holders = [];
             foreach ($this->store->grants($siteId, $app) as $grant) {
                 $isTheirs = $grant['subject_type'] === $type && ($type === AppAccessStore::ROLE
                     ? ($this->groups->find($keeper, $siteId, $grant['subject_id'])['name'] ?? null) === $who
                     : $this->users->findById($grant['subject_id'])?->getEmail() === $who);
                 if ($isTheirs) {
-                    return $this->takeBack($app, $type, $grant['subject_id']);
+                    $holders[] = $grant['subject_id'];
                 }
             }
 
-            return AppsAnswer::refused($words->say('os-apps.said.no-such-holder', ['app' => self::titleOf($app), 'who' => $who]));
+            return match (count($holders)) {
+                0 => AppsAnswer::refused($words->say('os-apps.said.no-such-holder', ['app' => self::titleOf($app), 'who' => $who])),
+                1 => $this->takeBack($app, $type, $holders[0]),
+                default => AppsAnswer::refused($words->say('os-apps.said.more-than-one', ['who' => $who])),
+            };
         });
     }
 
@@ -140,13 +145,14 @@ final class AppsChange
     public function grantToGroupNamed(string $app, string $name): AppsAnswer
     {
         return $this->asKeeper(function (AppAccessSubject $keeper, string $siteId, OsWords $words) use ($app, $name): AppsAnswer {
-            foreach ($this->groups->all($keeper, $siteId) as $group) {
-                if ($group['name'] === self::groupName($name)) {
-                    return $this->grantToGroup($app, $group['id']);
-                }
-            }
+            $name = self::groupName($name);
+            $named = array_values(array_filter($this->groups->all($keeper, $siteId), static fn (array $group): bool => $group['name'] === $name));
 
-            return AppsAnswer::refused($words->say('os-apps.said.no-such-group'));
+            return match (count($named)) {
+                0 => AppsAnswer::refused($words->say('os-apps.said.no-such-group')),
+                1 => $this->grantToGroup($app, $named[0]['id']),
+                default => AppsAnswer::refused($words->say('os-apps.said.more-than-one', ['who' => $name])),
+            };
         });
     }
 
