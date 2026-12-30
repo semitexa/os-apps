@@ -1,0 +1,94 @@
+{# One app: what the site says about it and who holds it (AppsView::app()). #}
+<header class="apps-head" data-apps-one="{{ one.app.name }}"{{ changed|default(false) ? ' data-apps-changed' }}>
+    <div class="apps-title">{% if one.app.icon %}<span class="apps-icon" aria-hidden="true">{{ icon(one.app.icon) }}</span>{% endif %}<h1>{{ title }}</h1></div>
+    {{ primitive('badge', {text: one.app.state.label, tone: one.app.state.tone}) }}
+</header>
+{% if one.app.summary %}<p ui-text="muted" class="apps-note">{{ one.app.summary }}</p>{% endif %}
+
+{% if one.app.why %}
+    <p class="apps-note" data-apps-unmanaged>{{ one.app.why }}</p>
+{% else %}
+    <section class="apps-part" data-apps-state>
+        {% if owner %}
+            {% set _state %}
+                {% for field in ui_form_fields('os-apps.state') %}
+                    {{ component('platform.field', ui_field_props(field, one.app.state.value ?: 'unsaid')|merge({control: 'radio'})) }}
+                {% endfor %}
+            {% endset %}
+            {{ component('platform.form', {
+                showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+                submitAction: 'os-apps.state', submitText: words.save, ariaLabel: words['who-opens'], app: one.app.name,
+            }, {content: _state}) }}
+        {% else %}
+            <h2>{{ words['who-opens'] }}</h2>
+            <p class="apps-note">{{ words['choose.' ~ (one.app.state.value ?: 'default')] }}</p>
+            <p ui-text="muted" class="apps-note">{{ words['owner-chooses'] }}</p>
+        {% endif %}
+    </section>
+
+    <section class="apps-part" data-apps-holders>
+        <h2>{{ words.holders }}</h2>
+        {% if one.app.state.value != 'restricted' %}<p ui-text="muted" class="apps-note">{{ words['holders-wait'] }}</p>{% endif %}
+        {% if one.holders %}
+            <ul class="apps-rows">
+                {% for holder in one.holders %}
+                    <li class="apps-row" data-apps-holder="{{ holder.type }}">
+                        <span>
+                            {% if holder.known %}<a class="apps-name" href="/os/app/apps?ref={{ holder.type == 'user' ? 'person' : 'group' }}:{{ holder.id|url_encode }}">{{ holder.label }}</a>{% else %}<span class="apps-name">{{ holder.label }}</span>{% endif %}
+
+                            <span class="apps-about">{{ holder.note ? holder.note ~ ' · ' : '' }}{{ holder.since }}</span>
+                        </span>
+                        <span class="apps-end">{{ component('platform.form', {
+                            showStatus: true, showSubmit: true, statusInitialMessage: '',
+                            submitAction: 'os-apps.take-back', submitText: words['take-back'], submitTone: 'neutral',
+                            ariaLabel: holder.revoke, app: one.app.name, type: holder.type, holder: holder.id,
+                        }) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p ui-text="muted" class="apps-note" data-apps-nobody>{{ words['no-holders'] }}</p>
+        {% endif %}
+        <div class="apps-pair">
+            {% set _person %}{% for field in ui_form_fields('os-apps.grant-person') %}{{ component('platform.field', ui_field_props(field)|merge({id: 'grant-email', inputProps: {autocomplete: 'off'}})) }}{% endfor %}{% endset %}
+            {{ component('platform.form', {
+                showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+                submitAction: 'os-apps.grant-person', submitText: words.give, submitTone: 'neutral', ariaLabel: words['give-person'], app: one.app.name,
+            }, {content: _person}) }}
+            {% if hasGroups %}
+                {% set _group %}{% for field in ui_form_fields('os-apps.grant-group') %}{{ component('platform.field', ui_field_props(field)|merge({id: 'grant-group', control: 'select'})) }}{% endfor %}{% endset %}
+                {{ component('platform.form', {
+                    showStatus: true, showSubmit: true, statusInitialMessage: '', autoFields: true,
+                    submitAction: 'os-apps.grant-group', submitText: words.give, submitTone: 'neutral', ariaLabel: words['give-group'], app: one.app.name,
+                }, {content: _group}) }}
+            {% else %}
+                <p ui-text="muted" class="apps-note">{{ words['no-group-left'] }} <a href="/os/app/apps?window=groups">{{ words['open-groups'] }}</a></p>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}
+
+{% if one.sites %}
+    <section class="apps-part" data-apps-sites>
+        <h2>{{ words['other-sites'] }}</h2>
+        <ul class="apps-rows">
+            {% for row in one.sites %}<li class="apps-row"><span class="apps-name">{{ row.site }}</span><span class="apps-end">{{ primitive('badge', {text: row.state.label, tone: row.state.tone}) }}</span></li>{% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% if one.history %}
+    <details class="apps-part apps-more" data-apps-history>
+        <summary>{{ words.history }}</summary>
+        <ul>{% for line in one.history %}<li>{{ line }}</li>{% endfor %}</ul>
+    </details>
+{% endif %}
+{% if owner %}
+    <details class="apps-part apps-more">
+        <summary>{{ words.details }}</summary>
+        <dl class="apps-facts">
+            <dt>{{ words['for-whom'] }}</dt><dd>{{ one.audience }}</dd>
+            <dt>{{ words.address }}</dt><dd><code>{{ one.entry }}</code></dd>
+            <dt>{{ words.code }}</dt><dd><code>{{ one.code }}</code></dd>
+        </dl>
+    </details>
+{% endif %}

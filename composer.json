@@ -1,0 +1,54 @@
+{
+    "name": "semitexa/os-apps",
+    "description": "Semitexa OS app that says who opens which app: turn an app on, off or restricted on a site, grant it to people and groups, and keep those groups",
+    "type": "semitexa-module",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Semitexa",
+            "email": "support@semitexa.com"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "semitexa/auth": "*",
+        "semitexa/authorization": "*",
+        "semitexa/core": ">=2026.12.30.0435 || dev-master",
+        "semitexa/os": ">=2026.12.30.0435 || dev-master",
+        "semitexa/platform-ui": ">=2026.12.30.0435 || dev-master",
+        "semitexa/platform-user": ">=2026.12.30.0435 || dev-master",
+        "semitexa/ssr": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Semitexa\\OsApps\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Semitexa\\OsApps\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "semitexa-module": {
+            "name": "os-apps",
+            "description": "The Apps window: apps of a site, who opens them, and groups"
+        },
+        "semitexa": {
+            "floors": {
+                "semitexa/core": "2026.12.30.0435",
+                "semitexa/os": "next",
+                "semitexa/platform-ui": "2026.12.30.0435",
+                "semitexa/platform-user": "next"
+            }
+        }
+    },
+    "keywords": [
+        "semitexa",
+        "os",
+        "apps",
+        "access",
+        "groups",
+        "permissions"
+    ]
+}
