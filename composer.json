@@ -14,9 +14,9 @@
         "semitexa/auth": "*",
         "semitexa/authorization": "*",
         "semitexa/core": ">=2026.12.30.0435 || dev-master",
-        "semitexa/os": ">=2026.12.30.0435 || dev-master",
+        "semitexa/os": ">=2026.12.31.0130 || dev-master",
         "semitexa/platform-ui": ">=2026.12.30.0435 || dev-master",
-        "semitexa/platform-user": ">=2026.12.30.0435 || dev-master",
+        "semitexa/platform-user": ">=2026.12.31.0130 || dev-master",
         "semitexa/ssr": "*"
     },
     "autoload": {
@@ -37,9 +37,9 @@
         "semitexa": {
             "floors": {
                 "semitexa/core": "2026.12.30.0435",
-                "semitexa/os": "next",
+                "semitexa/os": "2026.12.31.0130",
                 "semitexa/platform-ui": "2026.12.30.0435",
-                "semitexa/platform-user": "next"
+                "semitexa/platform-user": "2026.12.31.0130"
             }
         }
     },

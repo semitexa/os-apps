@@ -5,7 +5,7 @@ Changes to `semitexa/os-apps` that a consuming application can notice. Sections 
 next release tag. This file is machine-read by `update:changelog` and the OS
 "What's new" surface — keep entries short and operator-facing.
 
-## Unreleased
+## 2026.12.31.0130 — 2026-12-31
 
 ### Added
 - The **Apps** window of Semitexa OS: every app of the site, what the site says about it, and who it is given to. The owner of the installation turns an app on, off or restricted; an admin of the site gives a restricted one to people and groups, and is shown only the apps that site has.
